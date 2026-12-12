@@ -145,7 +145,9 @@ def simulate_from_theta(
         Simulation outputs in the order of `theta`, one per parameter set. Tensors
         of one shape form one tensor, arrays and numbers of one shape one numpy
         array, with a leading dimension of num_simulations. All other outputs,
-        such as file paths, come back as a list.
+        such as file paths, come back as a list. An empty `theta` gives an empty
+        output; a batched simulator is called once with the empty batch so that its
+        output shape is kept.
     """
     if not _is_int(num_workers) or num_workers == 0:
         raise ValueError(
@@ -174,6 +176,8 @@ def simulate_from_theta(
             "one parameter, `theta[:, None]`."
         )
     if len(theta) == 0:
+        if simulator_is_batched:
+            return _join([_call(simulator, True, theta, 0, None)], True)
         return theta.new_empty(0) if isinstance(theta, Tensor) else np.empty(0)
     seed = None if seed is None else int(seed)
     num_workers = effective_n_jobs(num_workers)  # E.g. 1 for -1 on one CPU.
