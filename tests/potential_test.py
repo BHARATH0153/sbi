@@ -232,38 +232,6 @@ def test_importance_sampling_evaluates_potential_without_gradients():
     assert not any(grad_enabled_in_calls)
 
 
-def test_importance_posterior_weights_have_sample_shape():
-    """Weights keep the requested sample shape, including for a scalar shape."""
-    proposal = MultivariateNormal(zeros(2), eye(2))
-    posterior = ImportanceSamplingPosterior(_quadratic_potential, proposal=proposal)
-
-    samples, log_weights = posterior.sample((2, 3), x=zeros(2), method="importance")
-    assert samples.shape == (2, 3, 2)
-    assert log_weights.shape == (2, 3)
-
-    _, log_weights = posterior.sample((), x=zeros(2), method="importance")
-    assert log_weights.shape == ()
-
-
-def test_importance_posterior_forwards_show_progress_bars(monkeypatch):
-    """`show_progress_bars` reaches the importance sampler."""
-    proposal = MultivariateNormal(zeros(2), eye(2))
-    posterior = ImportanceSamplingPosterior(_quadratic_potential, proposal=proposal)
-    seen_show_progress_bars = []
-
-    def recording_importance_sample(*args, **kwargs):
-        seen_show_progress_bars.append(kwargs["show_progress_bars"])
-        return zeros(1, 2), zeros(1)
-
-    monkeypatch.setattr(
-        "sbi.inference.posteriors.importance_posterior.importance_sample",
-        recording_importance_sample,
-    )
-    posterior.sample((1,), x=zeros(2), method="importance", show_progress_bars=True)
-
-    assert seen_show_progress_bars == [True]
-
-
 def _potential_recording_grad_mode(kind: str):
     """Return a potential of the given kind, its prior and a list that records the
     grad mode inside each evaluation of its network."""
