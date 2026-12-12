@@ -230,7 +230,9 @@ class ImportanceSamplingPosterior(NeuralPosterior):
                 show_progress_bars=show_progress_bars,
             )
         elif method == "importance":
-            return self._importance_sample(sample_shape)
+            return self._importance_sample(
+                sample_shape, show_progress_bars=show_progress_bars
+            )
         else:
             raise NameError
 
@@ -270,6 +272,7 @@ class ImportanceSamplingPosterior(NeuralPosterior):
         )
 
         samples = samples.reshape((*sample_shape, -1)).to(self._device)
+        log_importance_weights = log_importance_weights.reshape(sample_shape)
         return samples, log_importance_weights.to(self._device)
 
     def _sir_sample(

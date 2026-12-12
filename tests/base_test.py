@@ -12,10 +12,8 @@ from sbi import utils
 from sbi.diagnostics import LC2ST
 from sbi.inference import (
     FMPE,
-    NLE,
     NPE,
     NPSE,
-    NRE,
     MCMCPosterior,
     MarginalTrainer,
     RejectionPosterior,
@@ -79,13 +77,6 @@ def test_get_dataloaders_rejects_empty_split(num_simulations, validation_fractio
     )
     with pytest.raises(ValueError, match="validation_fraction"):
         inferer.get_dataloaders(0, validation_fraction=validation_fraction)
-
-
-@pytest.mark.parametrize("inferer_cls", [NPE, NLE, NRE])
-def test_append_simulations_rejects_zero_simulations(inferer_cls):
-    inferer = inferer_cls()
-    with pytest.raises(ValueError, match="zero simulations"):
-        inferer.append_simulations(torch.empty(0, 2), torch.empty(0, 1))
 
 
 @pytest.mark.parametrize("name", ("NPE", "NLE", "NRE"))

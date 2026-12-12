@@ -59,13 +59,10 @@ def simulate_for_sbi(
     Returns:
         Sampled parameters $\theta$ and simulation outputs $x$, both float32
         tensors on the device of $\theta$. One number per simulation gives $x$ of
-        shape (num_simulations, 1). With `num_simulations=0`, `theta` has shape
-        (0, *parameter_shape) and `x` has shape (0,).
+        shape (num_simulations, 1).
     """
     if num_simulations == 0:
-        theta = torch.as_tensor(proposal.sample((0,)), dtype=float32)
-        x = torch.empty(0, dtype=float32, device=theta.device)
-        return theta, x
+        return torch.tensor([], dtype=float32), torch.tensor([], dtype=float32)
 
     seed = None if seed is None else int(seed)
     seed_all_backends(seed)
